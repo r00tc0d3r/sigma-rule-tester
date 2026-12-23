@@ -14,10 +14,11 @@ Feature branch: feat/mvp.
 ## Tasks
 - T1 (S1, S4): Go module scaffold, CLI entry point, argument parsing, `go test ./...` green.
 - T2 (S2): Sigma subset YAML parser into a rule model; unsupported syntax rejected.
-- T3 (S2): Evaluator for selections and condition against JSON events.
+- T3 (S2): Evaluator for selections and condition against JSON events. Done: 860b762.
 - T4 (S1, S3, S4): Fixture loading, per-rule PASS/FAIL report, exit codes.
 - T5 (S5): action.yml and CI workflow.
 - T6 (S6, S7): README and examples/rules.
 
 ## Log
+- L2: T3 verified by parent (tests, gofmt, vet) and committed as 860b762. Malformed condition returns an error from eval.Evaluate; Per S3 a malformed condition is a parse error: T4 must exit 2, not report it as a rule FAIL.
 - L1: user request (Spanish, verbatim): "es para tipo un portafolio que quiero armarme.." then "dale me gusta el nombre.. el tema 2, publico" and "dale vamos a darle atomos.. levanta los subagentes que necesites para cada cosa.. full delegation.. como arrancamos?". Decisions: name sigma-rule-tester, public, Go, commit identity r00tc0d3r (noreply), MVP scope as in Specs.

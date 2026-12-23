@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/r00tc0d3r/sigma-rule-tester/internal/cli"
@@ -52,11 +53,105 @@ func TestRulesWithoutValuePrintsUsageToStderrAndExits2(t *testing.T) {
 	assertResult(t, got, 2, "", usageLine)
 }
 
-func TestRulesGivenReturnsNotImplementedStubAndExits2(t *testing.T) {
+// writeRule writes a rule whose only selection matches CommandLine "whoami",
+// plus its sibling fixtures file.
+func writeRule(t *testing.T, dir, file, id, title, fixtures string) {
+	t.Helper()
+	src := "id: " + id + "\ntitle: " + title + "\ndetection:\n  selection:\n    CommandLine: whoami\n  condition: selection\n"
+	writeFile(t, dir, file, src)
+	writeFile(t, dir, strings.TrimSuffix(file, ".yml")+".fixtures.json", fixtures)
+}
+
+func writeFile(t *testing.T, dir, name, content string) {
+	t.Helper()
+	if err := os.WriteFile(filepath.Join(dir, name), []byte(content), 0o600); err != nil {
+		t.Fatal(err)
+	}
+}
+
+const (
+	whoamiFixtures = `{"should_match":[{"CommandLine":"whoami"}],"should_not_match":[{"CommandLine":"id"}]}`
+)
+
+func TestAllRulesPassExits0(t *testing.T) {
 	dir := t.TempDir()
-	if err := os.WriteFile(filepath.Join(dir, "rule.yml"), []byte("title: x\n"), 0o600); err != nil {
+	writeRule(t, dir, "a-one.yml", "r-one", "One", whoamiFixtures)
+	writeRule(t, dir, "b-two.yml", "r-two", "Two", whoamiFixtures)
+	got := run(t, "--rules", dir)
+	assertResult(t, got, 0, "PASS r-one One\nPASS r-two Two\n", "")
+}
+
+func TestFailingRuleExits1WithExactFailLine(t *testing.T) {
+	dir := t.TempDir()
+	writeRule(t, dir, "a-pass.yml", "r-pass", "Pass", whoamiFixtures)
+	writeRule(t, dir, "b-fail.yml", "r-fail", "Fail",
+		`{"should_match":[{"CommandLine":"whoami"},{"CommandLine":"id"}],"should_not_match":[{"CommandLine":"id"}]}`)
+	got := run(t, "--rules", dir)
+	assertResult(t, got, 1, "PASS r-pass Pass\nFAIL r-fail Fail: should_match[1] did not fire\n", "")
+}
+
+func TestFailReasonsNameEveryViolationInOrder(t *testing.T) {
+	dir := t.TempDir()
+	writeRule(t, dir, "a.yml", "r-a", "A",
+		`{"should_match":[{"CommandLine":"id"}],"should_not_match":[{"CommandLine":"whoami"}]}`)
+	got := run(t, "--rules", dir)
+	assertResult(t, got, 1, "FAIL r-a A: should_match[0] did not fire; should_not_match[0] fired\n", "")
+}
+
+func TestMissingFixturesExits2(t *testing.T) {
+	dir := t.TempDir()
+	writeRule(t, dir, "a.yml", "r-a", "A", whoamiFixtures)
+	if err := os.Remove(filepath.Join(dir, "a.fixtures.json")); err != nil {
 		t.Fatal(err)
 	}
 	got := run(t, "--rules", dir)
-	assertResult(t, got, 2, "", "not implemented yet\n")
+	want := "sigma-rule-tester: " + filepath.Join(dir, "a.fixtures.json") + ": missing fixtures file\n"
+	assertResult(t, got, 2, "", want)
+}
+
+func TestInvalidFixtureJSONExits2(t *testing.T) {
+	dir := t.TempDir()
+	writeRule(t, dir, "a.yml", "r-a", "A", `{"should_match": [`)
+	got := run(t, "--rules", dir)
+	want := "sigma-rule-tester: " + filepath.Join(dir, "a.fixtures.json") +
+		": invalid fixtures JSON: unexpected end of JSON input\n"
+	assertResult(t, got, 2, "", want)
+}
+
+func TestMalformedConditionExits2WithNoStdout(t *testing.T) {
+	dir := t.TempDir()
+	writeRule(t, dir, "a-pass.yml", "r-pass", "Pass", whoamiFixtures)
+	writeFile(t, dir, "b-bad.yml", "id: r-bad\ntitle: Bad\ndetection:\n  selection:\n    CommandLine: whoami\n  condition: selection and\n")
+	writeFile(t, dir, "b-bad.fixtures.json", whoamiFixtures)
+	got := run(t, "--rules", dir)
+	want := "sigma-rule-tester: " + filepath.Join(dir, "b-bad.yml") +
+		": invalid condition: condition ends unexpectedly\n"
+	assertResult(t, got, 2, "", want)
+}
+
+func TestUnsupportedSyntaxExits2(t *testing.T) {
+	dir := t.TempDir()
+	writeFile(t, dir, "a.yml", "id: r-a\ntitle: A\nauthor: someone\ndetection:\n  selection:\n    CommandLine: whoami\n  condition: selection\n")
+	writeFile(t, dir, "a.fixtures.json", whoamiFixtures)
+	got := run(t, "--rules", dir)
+	want := "sigma-rule-tester: " + filepath.Join(dir, "a.yml") + `: unsupported top-level key "author"` + "\n"
+	assertResult(t, got, 2, "", want)
+}
+
+func TestDirectoryWithZeroRulesExits2(t *testing.T) {
+	dir := t.TempDir()
+	got := run(t, "--rules", dir)
+	assertResult(t, got, 2, "", "sigma-rule-tester: "+dir+": no rules found\n")
+}
+
+func TestRulesInSubdirectoriesAreIgnored(t *testing.T) {
+	dir := t.TempDir()
+	writeRule(t, dir, "a.yml", "r-a", "A", whoamiFixtures)
+	sub := filepath.Join(dir, "nested")
+	if err := os.Mkdir(sub, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	writeFile(t, sub, "bad.yml", "not a rule")
+	got := run(t, "--rules", dir)
+	assertResult(t, got, 0, "PASS r-a A\n", "")
 }
