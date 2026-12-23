@@ -166,7 +166,8 @@ func selectionMatches(criteria []rule.Criterion, event map[string]any) bool {
 }
 
 // criterionMatches reports whether the event field satisfies any of the
-// criterion's values. A missing or non-string field never matches.
+// criterion's values. Matching is case-insensitive, as Sigma specifies. A
+// missing or non-string field never matches.
 func criterionMatches(c rule.Criterion, event map[string]any) bool {
 	raw, ok := event[c.Field]
 	if !ok {
@@ -178,10 +179,10 @@ func criterionMatches(c rule.Criterion, event map[string]any) bool {
 	}
 	for _, v := range c.Values {
 		if c.Contains {
-			if strings.Contains(s, v) {
+			if strings.Contains(strings.ToLower(s), strings.ToLower(v)) {
 				return true
 			}
-		} else if s == v {
+		} else if strings.EqualFold(s, v) {
 			return true
 		}
 	}

@@ -46,8 +46,11 @@ condition: sel`)
 	if fires(t, r, map[string]any{"Image": "powershell.exe"}) {
 		t.Error("different value: want no match")
 	}
-	if fires(t, r, map[string]any{"Image": "CMD.EXE"}) {
-		t.Error("exact match is case sensitive: want no match")
+	if !fires(t, r, map[string]any{"Image": "CMD.EXE"}) {
+		t.Error("exact match is case-insensitive: want match")
+	}
+	if !fires(t, r, map[string]any{"Image": "Cmd.Exe"}) {
+		t.Error("mixed-case exact match is case-insensitive: want match")
 	}
 }
 
@@ -97,6 +100,42 @@ condition: sel`)
 	}
 	if fires(t, r, map[string]any{"CommandLine": "run notepad"}) {
 		t.Error("no contains value present: want no match")
+	}
+}
+
+func TestContainsIsCaseInsensitive(t *testing.T) {
+	r := parseRule(t, `
+sel:
+  CommandLine|contains: "powershell"
+condition: sel`)
+
+	if !fires(t, r, map[string]any{"CommandLine": "PowerShell.exe -enc SQBFAFgA"}) {
+		t.Error("mixed-case substring: want match")
+	}
+	if !fires(t, r, map[string]any{"CommandLine": "POWERSHELL"}) {
+		t.Error("upper-case substring: want match")
+	}
+	if fires(t, r, map[string]any{"CommandLine": "notepad.exe"}) {
+		t.Error("substring absent in any case: want no match")
+	}
+}
+
+func TestContainsWithAnyOfListIsCaseInsensitive(t *testing.T) {
+	r := parseRule(t, `
+sel:
+  CommandLine|contains:
+    - "-enc"
+    - "iex"
+condition: sel`)
+
+	if !fires(t, r, map[string]any{"CommandLine": "run IEX now"}) {
+		t.Error("upper-case second list value: want match")
+	}
+	if !fires(t, r, map[string]any{"CommandLine": "powershell -ENC abc"}) {
+		t.Error("upper-case first list value: want match")
+	}
+	if fires(t, r, map[string]any{"CommandLine": "run notepad"}) {
+		t.Error("no list value present in any case: want no match")
 	}
 }
 
