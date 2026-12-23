@@ -266,3 +266,25 @@ condition: a and`)
 		t.Error("dangling operator: want error")
 	}
 }
+
+func TestUndefinedSelectionInConditionIsError(t *testing.T) {
+	// rule.Parse rejects unknown selections up front, so the rule is built
+	// directly to exercise the evaluator's own unknown-selection check.
+	r := &rule.Rule{
+		ID:         "test-rule",
+		Title:      "Test rule",
+		Selections: map[string][]rule.Criterion{"a": {{Field: "X", Values: []string{"1"}}}},
+		Condition:  "a and missing",
+	}
+
+	fired, err := eval.Evaluate(r, map[string]any{"X": "1"})
+	if err == nil {
+		t.Fatal("undefined selection: want error")
+	}
+	if want := `condition references unknown selection "missing"`; err.Error() != want {
+		t.Errorf("error = %q, want %q", err.Error(), want)
+	}
+	if fired {
+		t.Error("undefined selection: want no fired result alongside the error")
+	}
+}

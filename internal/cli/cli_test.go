@@ -155,3 +155,14 @@ func TestRulesInSubdirectoriesAreIgnored(t *testing.T) {
 	got := run(t, "--rules", dir)
 	assertResult(t, got, 0, "PASS r-a A\n", "")
 }
+
+func TestUndefinedSelectionInConditionExits2WithNoStdout(t *testing.T) {
+	dir := t.TempDir()
+	writeRule(t, dir, "a-pass.yml", "r-pass", "Pass", whoamiFixtures)
+	writeFile(t, dir, "b-bad.yml", "id: r-bad\ntitle: Bad\ndetection:\n  selection:\n    CommandLine: whoami\n  condition: selection and missing\n")
+	writeFile(t, dir, "b-bad.fixtures.json", whoamiFixtures)
+	got := run(t, "--rules", dir)
+	want := "sigma-rule-tester: " + filepath.Join(dir, "b-bad.yml") +
+		": condition references unknown selection \"missing\"\n"
+	assertResult(t, got, 2, "", want)
+}
