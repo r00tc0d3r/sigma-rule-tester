@@ -40,18 +40,33 @@ sel:
   Image: "cmd.exe"
 condition: sel`)
 
-	if !fires(t, r, map[string]any{"Image": "cmd.exe"}) {
-		t.Error("exact equal value: want match")
-	}
-	if fires(t, r, map[string]any{"Image": "powershell.exe"}) {
-		t.Error("different value: want no match")
-	}
-	if !fires(t, r, map[string]any{"Image": "CMD.EXE"}) {
-		t.Error("exact match is case-insensitive: want match")
-	}
-	if !fires(t, r, map[string]any{"Image": "Cmd.Exe"}) {
-		t.Error("mixed-case exact match is case-insensitive: want match")
-	}
+	t.Run("equal value matches", func(t *testing.T) {
+		if !fires(t, r, map[string]any{"Image": "cmd.exe"}) {
+			t.Error("exact equal value: want match")
+		}
+	})
+	t.Run("different value does not match", func(t *testing.T) {
+		if fires(t, r, map[string]any{"Image": "powershell.exe"}) {
+			t.Error("different value: want no match")
+		}
+	})
+	t.Run("event value case is ignored", func(t *testing.T) {
+		if !fires(t, r, map[string]any{"Image": "CMD.EXE"}) {
+			t.Error("upper-case event value: want match")
+		}
+	})
+
+	// Folding must also apply to the rule side, so this rule uses a
+	// mixed-case value against a lower-case event.
+	mixed := parseRule(t, `
+sel:
+  Image: "Cmd.Exe"
+condition: sel`)
+	t.Run("rule value case is ignored", func(t *testing.T) {
+		if !fires(t, mixed, map[string]any{"Image": "cmd.exe"}) {
+			t.Error("mixed-case rule value vs lower-case event: want match")
+		}
+	})
 }
 
 func TestAnyOfList(t *testing.T) {
