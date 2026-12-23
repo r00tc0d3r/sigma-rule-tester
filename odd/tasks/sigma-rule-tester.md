@@ -14,10 +14,13 @@ Feature branch: feat/mvp.
 ## Tasks
 - T1 (S1, S4): Go module scaffold, CLI entry point, argument parsing, `go test ./...` green.
 - T2 (S2): Sigma subset YAML parser into a rule model; unsupported syntax rejected.
-- T3 (S2): Evaluator for selections and condition against JSON events.
-- T4 (S1, S3, S4): Fixture loading, per-rule PASS/FAIL report, exit codes.
+- T3 (S2): Evaluator for selections and condition against JSON events. Done: 860b762.
+- T4 (S1, S3, S4): Fixture loading, per-rule PASS/FAIL report, exit codes. Done: d11d508.
 - T5 (S5): action.yml and CI workflow.
-- T6 (S6, S7): README and examples/rules.
+- T6 (S6, S7): README and examples/rules. Done: 7d26d2d (verified: example run PASS x2, exit 0; go test, vet, gofmt clean).
 
 ## Log
+- L2: T3 verified by parent (tests, gofmt, vet) and committed as 860b762. Malformed condition returns an error from eval.Evaluate; Per S3 a malformed condition is a parse error: T4 must exit 2, not report it as a rule FAIL.
+- L3: T4 verified by parent and committed as d11d508. Decisions taken by the writer and accepted: zero rules in the directory is exit 2 (no silent pass in CI); all rules are loaded and checked before any output (load error gives exit 2 with empty stdout); missing should_match or should_not_match is exit 2; multiple violations per rule joined with '; ' in fixture order; rules processed in filename order; subdirectories and non-.yml files ignored.
+- L4: T5 (action.yml, .github/workflows/ci.yml) written, not committed; pending independent verify (gentle-ai-verify, high-risk item 5) and a real GitHub Actions run. Publishing: user chose chained PRs against main; branches and PRs wait until T5 is verified.
 - L1: user request (Spanish, verbatim): "es para tipo un portafolio que quiero armarme.." then "dale me gusta el nombre.. el tema 2, publico" and "dale vamos a darle atomos.. levanta los subagentes que necesites para cada cosa.. full delegation.. como arrancamos?". Decisions: name sigma-rule-tester, public, Go, commit identity r00tc0d3r (noreply), MVP scope as in Specs.

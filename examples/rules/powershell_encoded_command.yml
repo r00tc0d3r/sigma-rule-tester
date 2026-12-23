@@ -1,0 +1,13 @@
+title: Suspicious PowerShell Encoded Command
+id: 6f1c2a9e-3b7d-4c1e-9a52-1d8e0b7f4a10
+detection:
+  selection_image:
+    Image|contains:
+      - '\powershell.exe'
+      - '\pwsh.exe'
+  selection_encoded:
+    CommandLine|contains:
+      - ' -enc '
+      - ' -EncodedCommand '
+      - ' -ec '
+  condition: selection_image and selection_encoded

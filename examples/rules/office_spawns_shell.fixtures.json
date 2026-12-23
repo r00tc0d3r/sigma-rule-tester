@@ -1,0 +1,22 @@
+{
+  "should_match": [
+    {
+      "ParentImage": "C:\\Program Files\\Microsoft Office\\root\\Office16\\winword.exe",
+      "Image": "C:\\Windows\\System32\\cmd.exe"
+    },
+    {
+      "ParentImage": "C:\\Program Files\\Microsoft Office\\root\\Office16\\excel.exe",
+      "Image": "C:\\Windows\\System32\\wscript.exe"
+    }
+  ],
+  "should_not_match": [
+    {
+      "ParentImage": "C:\\Windows\\explorer.exe",
+      "Image": "C:\\Windows\\System32\\cmd.exe"
+    },
+    {
+      "ParentImage": "C:\\Program Files\\Microsoft Office\\root\\Office16\\winword.exe",
+      "Image": "C:\\Windows\\System32\\notepad.exe"
+    }
+  ]
+}

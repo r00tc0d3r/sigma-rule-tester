@@ -1,0 +1,15 @@
+title: Office Application Spawns Shell or Script Host
+id: b3e7d512-8f40-4a6c-b1d9-27c5e9a03f84
+detection:
+  selection_parent:
+    ParentImage|contains:
+      - '\winword.exe'
+      - '\excel.exe'
+      - '\outlook.exe'
+  selection_child:
+    Image|contains:
+      - '\cmd.exe'
+      - '\powershell.exe'
+      - '\wscript.exe'
+      - '\mshta.exe'
+  condition: selection_parent and selection_child
