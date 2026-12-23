@@ -1,0 +1,32 @@
+name: sigma-rule-tester
+description: Build sigma-rule-tester from this action's checkout and test Sigma rules against their fixtures. Fails when any rule fails or the rules cannot be loaded.
+
+inputs:
+  rules-dir:
+    description: Directory containing Sigma rules (*.yml) with sibling <name>.fixtures.json files.
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Set up Go
+      uses: actions/setup-go@v5
+      with:
+        go-version-file: ${{ github.action_path }}/go.mod
+
+    - name: Build sigma-rule-tester
+      shell: bash
+      env:
+        ACTION_PATH: ${{ github.action_path }}
+        BIN_DIR: ${{ runner.temp }}
+      run: |
+        cd "$ACTION_PATH"
+        go build -o "$BIN_DIR/sigma-rule-tester" ./cmd/sigma-rule-tester
+
+    - name: Run sigma-rule-tester
+      shell: bash
+      env:
+        RULES_DIR: ${{ inputs.rules-dir }}
+        BIN_DIR: ${{ runner.temp }}
+      run: |
+        "$BIN_DIR/sigma-rule-tester" --rules "$RULES_DIR"
