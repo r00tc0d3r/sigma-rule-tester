@@ -73,6 +73,15 @@ const (
 	whoamiFixtures = `{"should_match":[{"CommandLine":"whoami"}],"should_not_match":[{"CommandLine":"id"}]}`
 )
 
+func TestRepeatedRulesFlagExits2WithNoStdout(t *testing.T) {
+	first := t.TempDir()
+	writeRule(t, first, "a.yml", "r-first", "First", whoamiFixtures)
+	second := t.TempDir()
+	writeRule(t, second, "b.yml", "r-second", "Second", whoamiFixtures)
+	got := run(t, "--rules", first, "--rules", second)
+	assertResult(t, got, 2, "", "sigma-rule-tester: --rules may only be given once\n")
+}
+
 func TestAllRulesPassExits0(t *testing.T) {
 	dir := t.TempDir()
 	writeRule(t, dir, "a-one.yml", "r-one", "One", whoamiFixtures)

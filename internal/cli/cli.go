@@ -33,6 +33,10 @@ func Run(args []string, stdout, stderr io.Writer) int {
 				io.WriteString(stderr, usage)
 				return exitError
 			}
+			if hasRules {
+				io.WriteString(stderr, "sigma-rule-tester: --rules may only be given once\n")
+				return exitError
+			}
 			hasRules = true
 			rulesDir = args[i+1]
 			i++
