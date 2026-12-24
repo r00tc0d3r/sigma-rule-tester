@@ -88,6 +88,8 @@ FAIL <id> <title>: <reason>
 
 Anything else in a rule is rejected with an unsupported-syntax error (exit code `2`).
 
+**Migration note:** earlier versions compared strings case-sensitively. This version compares them case-insensitively for exact and `|contains` matches. Rules that relied on case-sensitive matching may now match more events and should be reviewed.
+
 ## CI usage
 
 Use the composite action in a GitHub workflow:
