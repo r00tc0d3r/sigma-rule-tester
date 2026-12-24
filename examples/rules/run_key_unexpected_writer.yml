@@ -1,0 +1,10 @@
+title: Run Key Written by Unexpected Process
+id: 4e8c1b72-a093-4d6f-b25e-7f1a3c60d8e4
+detection:
+  selection_run_key:
+    TargetObject|contains: '\Software\Microsoft\Windows\CurrentVersion\Run'
+  selection_trusted:
+    Image|contains:
+      - '\OneDrive.exe'
+      - '\Teams.exe'
+  condition: selection_run_key and not selection_trusted
