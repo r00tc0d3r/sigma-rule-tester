@@ -177,12 +177,17 @@ func criterionMatches(c rule.Criterion, event map[string]any) bool {
 	if !ok {
 		return false
 	}
+	// The subject is loop-invariant, so it is lowered once for all values.
+	lower := strings.ToLower(s)
 	for _, v := range c.Values {
 		if c.Contains {
-			if strings.Contains(strings.ToLower(s), strings.ToLower(v)) {
+			if strings.Contains(lower, strings.ToLower(v)) {
 				return true
 			}
 		} else if strings.EqualFold(s, v) {
+			// Exact matching keeps EqualFold rather than ToLower equality on
+			// purpose: EqualFold folds U+017F (ſ) to s, ToLower does not, so
+			// switching would change which events match.
 			return true
 		}
 	}
