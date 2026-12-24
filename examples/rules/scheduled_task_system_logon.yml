@@ -1,0 +1,12 @@
+title: Scheduled Task Created to Run as SYSTEM at Logon
+id: c71f5e3a-6b2d-4e09-93a8-58d0f4b2a6c9
+detection:
+  selection_image:
+    Image: 'C:\Windows\System32\schtasks.exe'
+  selection_create:
+    CommandLine|contains: ' /create '
+  selection_system:
+    CommandLine|contains: ' /ru SYSTEM'
+  selection_logon:
+    CommandLine|contains: ' /sc onlogon'
+  condition: selection_image and selection_create and selection_system and selection_logon

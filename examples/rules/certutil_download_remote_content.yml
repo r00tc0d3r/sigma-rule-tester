@@ -1,0 +1,14 @@
+title: Certutil Used to Download Remote Content
+id: 9b4e27d0-1f5a-4c83-a6e9-3d7b2c8f0e51
+detection:
+  selection_image:
+    Image|contains: '\certutil.exe'
+  selection_url:
+    CommandLine|contains:
+      - 'http://'
+      - 'https://'
+  selection_urlcache:
+    CommandLine|contains: '-urlcache'
+  selection_split:
+    CommandLine|contains: '-split'
+  condition: selection_image and selection_url and (selection_urlcache or selection_split)

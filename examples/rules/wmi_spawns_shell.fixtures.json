@@ -1,0 +1,31 @@
+{
+  "should_match": [
+    {
+      "ParentImage": "c:\\windows\\system32\\wbem\\wmiprvse.exe",
+      "Image": "C:\\Windows\\System32\\cmd.exe",
+      "CommandLine": "cmd.exe /c whoami"
+    },
+    {
+      "ParentImage": "C:\\Windows\\System32\\wbem\\WmiPrvSE.exe",
+      "Image": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+      "CommandLine": "powershell.exe -nop -c Get-Process"
+    }
+  ],
+  "should_not_match": [
+    {
+      "ParentImage": "C:\\Windows\\System32\\svchost.exe",
+      "Image": "C:\\Windows\\System32\\cmd.exe",
+      "CommandLine": "cmd.exe /c hostname"
+    },
+    {
+      "ParentImage": "C:\\Windows\\System32\\wbem\\WmiPrvSE.exe",
+      "Image": "C:\\Windows\\System32\\notepad.exe",
+      "CommandLine": "notepad.exe"
+    },
+    {
+      "ParentImage": "C:\\Temp\\WmiPrvSE.exe",
+      "Image": "C:\\Windows\\System32\\cmd.exe",
+      "CommandLine": "cmd.exe /c whoami"
+    }
+  ]
+}

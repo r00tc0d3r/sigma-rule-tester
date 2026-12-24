@@ -1,0 +1,11 @@
+title: Process Spawned by WMI Provider Host
+id: 2d9a4f61-7c3e-4b85-8e12-0f6a1c9d5b37
+detection:
+  selection_parent:
+    ParentImage: 'C:\Windows\System32\wbem\WmiPrvSE.exe'
+  selection_child:
+    Image|contains:
+      - '\cmd.exe'
+      - '\powershell.exe'
+      - '\rundll32.exe'
+  condition: selection_parent and selection_child

@@ -1,0 +1,22 @@
+{
+  "should_match": [
+    {
+      "Image": "C:\\Windows\\System32\\schtasks.exe",
+      "CommandLine": "SCHTASKS.EXE /Create /TN Updater /SC ONLOGON /RU system /TR C:\\ProgramData\\svc.exe"
+    }
+  ],
+  "should_not_match": [
+    {
+      "Image": "C:\\Windows\\System32\\schtasks.exe",
+      "CommandLine": "schtasks /query /tn Backup /ru SYSTEM"
+    },
+    {
+      "Image": "C:\\Windows\\System32\\schtasks.exe",
+      "CommandLine": "schtasks /create /tn Backup /sc daily /ru SYSTEM /tr C:\\Scripts\\backup.cmd"
+    },
+    {
+      "Image": "C:\\Windows\\System32\\schtasks.exe",
+      "CommandLine": "schtasks /create /tn Updater /sc onlogon /ru alice /tr C:\\Users\\alice\\updater.exe"
+    }
+  ]
+}
