@@ -81,8 +81,9 @@ FAIL <id> <title>: <reason>
 - Top-level `title`, `id`, and `detection`.
 - Named selections under `detection`. Each is a map of field to value:
   - A list value means any-of.
-  - `Field|contains` matches a substring (case-sensitive).
-  - Any other field is an exact string match (case-sensitive).
+  - `Field|contains` matches a substring.
+  - Any other field is an exact string match.
+  - String matching is case-insensitive for both forms, as Sigma specifies (`CommandLine|contains: powershell` matches `PowerShell.exe`). Non-string event values never match.
 - `condition` built from selection names with `and`, `or`, `not`, and parentheses.
 
 Anything else in a rule is rejected with an unsupported-syntax error (exit code `2`).
